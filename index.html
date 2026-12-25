@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#3B4D3F" />
+  <meta name="description" content="Ad-free daily prayers and Catholic/classic Scripture comparisons." />
+  <title>Daily Devotional</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233B4D3F'/%3E%3Cpath d='M32 12v40M19 25h26' stroke='%23E8DFCA' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #FBF8F3;
+      --card: #FFFFFF;
+      --text: #2A2723;
+      --muted: #6A635B;
+      --accent: #3B4D3F;
+      --accent-soft: #E9EFEA;
+      --border: #E5DEC9;
+      --gold: #8C6D3F;
+      --font-scale: 1.18rem;
+    }
+
+    body.dark {
+      --bg: #181C19;
+      --card: #222824;
+      --text: #F2EFE9;
+      --muted: #B2ADA4;
+      --accent: #8FB397;
+      --accent-soft: #2D3830;
+      --border: #354038;
+      --gold: #D4B483;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      padding: 16px;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    .app-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      padding-bottom: 44px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .top-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    button, select {
+      font-family: system-ui, -apple-system, sans-serif;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    body.dark .btn-primary {
+      color: #161A17;
+    }
+
+    .filter-section {
+      margin-bottom: 14px;
+    }
+
+    .filter-label {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    body.dark .chip.active {
+      color: #161A17;
+    }
+
+    .translation-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .translation-bar select {
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 22px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .testament-tag {
+      font-size: 0.82rem;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .card-body {
+      font-size: var(--font-scale);
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+
+    .card-ref {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .compare-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .compare-toggle {
+      width: 100%;
+      text-align: left;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .compare-list {
+      margin-top: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .compare-list.open {
+      display: flex;
+    }
+
+    .compare-item {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 1rem;
+    }
+
+    .compare-item strong {
+      display: block;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.8rem;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .actions-secondary {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .status-toast {
+      font-family: system-ui, -apple-system, sans-serif;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--accent);
+      min-height: 22px;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    .favorites-panel {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .favorites-panel.open {
+      display: block;
+    }
+
+    .fav-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .fav-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.84rem;
+      color: var(--gold);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <h1>Daily Devotional</h1>
+        <p id="todayDate"></p>
+      </div>
+      <div class="top-controls">
+        <button id="fontBtn" type="button" title="Change text size">Aa+</button>
+        <button id="themeBtn" type="button" title="Toggle dark mode">Night</button>
+      </div>
+    </header>
+
+    <div class="filter-section">
+      <span class="filter-label">Reading Mode</span>
+      <div class="chip-row" id="modeFilters">
+        <button class="chip active" data-mode="all">Prayers &amp; Scripture</button>
+        <button class="chip" data-mode="verse">Scripture Only</button>
+        <button class="chip" data-mode="prayer">Prayers Only</button>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <span class="filter-label">Topic</span>
+      <div class="chip-row" id="topicFilters">
+        <button class="chip active" data-topic="all">All</button>
+        <button class="chip" data-topic="Morning">Morning</button>
+        <button class="chip" data-topic="Peace">Peace</button>
+        <button class="chip" data-topic="Strength">Strength</button>
+        <button class="chip" data-topic="Wisdom">Wisdom</button>
+        <button class="chip" data-topic="Gratitude">Gratitude</button>
+        <button class="chip" data-topic="Evening">Evening</button>
+      </div>
+    </div>
+
+    <div class="translation-bar">
+      <label for="translationSelect">Primary Bible:</label>
+      <select id="translationSelect">
+        <option value="dra">Douay-Rheims Catholic (DRC)</option>
+        <option value="kjv">King James Version (KJV)</option>
+        <option value="web">World English Bible (WEB)</option>
+      </select>
+    </div>
+
+    <main class="card" aria-live="polite">
+      <div class="card-meta">
+        <span class="badge" id="cardBadge">Daily Devotional</span>
+        <span class="testament-tag" id="cardTag"></span>
+      </div>
+      <h2 class="card-title" id="cardTitle">Loading today's reading...</h2>
+      <div class="card-body" id="cardBody"></div>
+      <div class="card-ref" id="cardRef"></div>
+
+      <div class="compare-box" id="compareBox" style="display: none;">
+        <button class="compare-toggle" id="compareToggle" type="button">
+          Compare wording across DRC, KJV &amp; WEB ▾
+        </button>
+        <div class="compare-list" id="compareList"></div>
+      </div>
+    </main>
+
+    <div class="actions">
+      <button class="btn-primary" id="todayBtn" type="button">Today's Selection</button>
+      <button class="btn-primary" id="nextBtn" type="button">New Reading</button>
+    </div>
+
+    <div class="actions-secondary">
+      <button id="saveBtn" type="button">♡ Save</button>
+      <button id="shareBtn" type="button">Copy / Share</button>
+      <button id="favToggleBtn" type="button">Saved (0)</button>
+    </div>
+
+    <div class="status-toast" id="toast"></div>
+
+    <section class="favorites-panel" id="favoritesPanel">
+      <h3 style="margin-bottom: 12px; color: var(--accent);">Saved Favorites</h3>
+      <div id="favoritesList"></div>
+    </section>
+  </div>
+
+  <script>
+    const TRANSLATION_NAMES = {
+      dra: "Douay-Rheims Catholic (DRC)",
+      kjv: "King James Version (KJV)",
+      web: "World English Bible (WEB)"
+    };
+
+    // Balanced Old & New Testament references
+    const SCRIPTURE_LIST = [
+      { id: "s1", topic: "Morning", testament: "Old Testament", title: "Mercies Renewed Each Dawn", ref: "Lamentations 3:22-24" },
+      { id: "s2", topic: "Morning", testament: "Old Testament", title: "Light and Salvation", ref: "Psalm 27:1" },
+      { id: "s3", topic: "Morning", testament: "New Testament", title: "The True Light", ref: "John 1:4-5" },
+      { id: "s4", topic: "Morning", testament: "Old Testament", title: "Trust in the Lord's Path", ref: "Proverbs 3:5-6" },
+      { id: "s5", topic: "Peace", testament: "Old Testament", title: "Beside Quiet Waters", ref: "Psalm 23:1-3" },
+      { id: "s6", topic: "Peace", testament: "New Testament", title: "Christ's Gift of Peace", ref: "John 14:27" },
+      { id: "s7", topic: "Peace", testament: "New Testament", title: "Peace Beyond Understanding", ref: "Philippians 4:6-7" },
+      { id: "s8", topic: "Peace", testament: "Old Testament", title: "Be Still and Know", ref: "Psalm 46:10" },
+      { id: "s9", topic: "Peace", testament: "Old Testament", title: "A Priestly Blessing of Peace", ref: "Numbers 6:24-26" },
+      { id: "s10", topic: "Strength", testament: "Old Testament", title: "Renewed Like the Eagle", ref: "Isaiah 40:29-31" },
+      { id: "s11", topic: "Strength", testament: "Old Testament", title: "Courage in Every Step", ref: "Joshua 1:9" },
+      { id: "s12", topic: "Strength", testament: "New Testament", title: "Grace Made Perfect", ref: "2 Corinthians 12:9" },
+      { id: "s13", topic: "Strength", testament: "New Testament", title: "Nothing Can Separate Us", ref: "Romans 8:38-39" },
+      { id: "s14", topic: "Strength", testament: "Old Testament", title: "Refuge and Help", ref: "Psalm 121:1-2" },
+      { id: "s15", topic: "Wisdom", testament: "Old Testament", title: "A Lamp to My Feet", ref: "Psalm 119:105" },
+      { id: "s16", topic: "Wisdom", testament: "New Testament", title: "Wisdom From Above", ref: "James 1:5" },
+      { id: "s17", topic: "Wisdom", testament: "Old Testament", title: "Walking Humbly With God", ref: "Micah 6:8" },
+      { id: "s18", topic: "Wisdom", testament: "New Testament", title: "The Greatest Virtue", ref: "1 Corinthians 13:4-7" },
+      { id: "s19", topic: "Wisdom", testament: "New Testament", title: "The Beatitudes", ref: "Matthew 5:3-9" },
+      { id: "s20", topic: "Gratitude", testament: "Old Testament", title: "Enter His Gates With Praise", ref: "Psalm 100:4-5" },
+      { id: "s21", topic: "Gratitude", testament: "New Testament", title: "Mary's Canticle of Praise", ref: "Luke 1:46-49" },
+      { id: "s22", topic: "Gratitude", testament: "New Testament", title: "Every Good and Perfect Gift", ref: "James 1:17" },
+      { id: "s23", topic: "Gratitude", testament: "Old Testament", title: "Bless the Lord, My Soul", ref: "Psalm 103:1-4" },
+      { id: "s24", topic: "Evening", testament: "Old Testament", title: "Resting in Peace", ref: "Psalm 4:8" },
+      { id: "s25", topic: "Evening", testament: "Old Testament", title: "Under the Shadow of His Wings", ref: "Psalm 91:1-2" },
+      { id: "s26", topic: "Evening", testament: "New Testament", title: "Rest for the Weary Soul", ref: "Matthew 11:28-30" },
+      { id: "s27", topic: "Evening", testament: "New Testament", title: "Casting Every Care Upon Him", ref: "1 Peter 5:7" }
+    ];
+
+    const PRAYERS = [
+      {
+        id: "p1",
+        type: "prayer",
+        topic: "Morning",
+        tag: "Morning Offering",
+        title: "Consecration of the New Day",
+        ref: "Daily Morning Prayer",
+        text: "Lord God of heaven and earth, thank You for the gift of this waking hour. I offer You my thoughts, my words, my work, and every quiet kindness of this day. Keep my heart steady in charity, guard my family under Your providence, and guide my steps in truth and mercy. Amen."
+      },
+      {
+        id: "p2",
+        type: "prayer",
+        topic: "Peace",
+        tag: "Prayer for Peace",
+        title: "Stillness of Heart",
+        ref: "Prayer of Inner Peace",
+        text: "Merciful Father, quiet every anxious thought within me today. Where there is hurry, grant patience; where there is worry, grant trust in Your faithful hand. Let Christ's peace dwell in our home and flow outward to everyone I meet. Amen."
+      },
+      {
+        id: "p3",
+        type: "prayer",
+        topic: "Strength",
+        tag: "Prayer for Fortitude",
+        title: "Grace for Today's Burdens",
+        ref: "Prayer of Strength",
+        text: "Almighty and ever-living God, You are our refuge across every generation. Renew my strength where I feel weary, uphold those I love in moments of trial, and remind me that Your grace is sufficient for each hour as it comes. Amen."
+      },
+      {
+        id: "p4",
+        type: "prayer",
+        topic: "Wisdom",
+        tag: "Prayer for Discernment",
+        title: "Light of the Holy Spirit",
+        ref: "Prayer for Wisdom",
+        text: "Come, Holy Spirit, fill my heart with clear understanding and gentle counsel. Help me listen well, judge charitably, cherish Sacred Scripture across both Testaments, and choose what is good, true, and pleasing to You. Amen."
+      },
+      {
+        id: "p5",
+        type: "prayer",
+        topic: "Gratitude",
+        tag: "Prayer of Thanksgiving",
+        title: "Gratitude for Daily Grace",
+        ref: "Thanksgiving Prayer",
+        text: "Gracious Lord, giver of life and every blessing, I thank You for roof and table, for family near and far, for answered prayers and unseen protections. Keep my eyes open to the small mercies woven through today. Amen."
+      },
+      {
+        id: "p6",
+        type: "prayer",
+        topic: "Evening",
+        tag: "Night Prayer",
+        title: "Compline Rest & Protection",
+        ref: "Evening Examen Prayer",
+        text: "Watch over us this night, O Lord, as daylight fades. Forgive whatever fell short in my words or deeds today, bless those who are sick or lonely tonight, and grant peaceful sleep under the shelter of Your wings until morning light. Amen."
+      }
+    ];
+
+    const state = {
+      mode: "all",
+      topic: "all",
+      translation: localStorage.getItem("dd_translation") || "dra",
+      fontSizes: ["1.08rem", "1.2rem", "1.36rem"],
+      fontIdx: Number(localStorage.getItem("dd_font_idx") || 1),
+      dark: localStorage.getItem("dd_dark") === "true",
+      favorites: JSON.parse(localStorage.getItem("dd_favorites") || "[]"),
+      currentEntry: null
+    };
+
+    const els = {
+      todayDate: document.getElementById("todayDate"),
+      fontBtn: document.getElementById("fontBtn"),
+      themeBtn: document.getElementById("themeBtn"),
+      translationSelect: document.getElementById("translationSelect"),
+      cardBadge: document.getElementById("cardBadge"),
+      cardTag: document.getElementById("cardTag"),
+      cardTitle: document.getElementById("cardTitle"),
+      cardBody: document.getElementById("cardBody"),
+      cardRef: document.getElementById("cardRef"),
+      compareBox: document.getElementById("compareBox"),
+      compareToggle: document.getElementById("compareToggle"),
+      compareList: document.getElementById("compareList"),
+      todayBtn: document.getElementById("todayBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      saveBtn: document.getElementById("saveBtn"),
+      shareBtn: document.getElementById("shareBtn"),
+      favToggleBtn: document.getElementById("favToggleBtn"),
+      toast: document.getElementById("toast"),
+      favoritesPanel: document.getElementById("favoritesPanel"),
+      favoritesList: document.getElementById("favoritesList")
+    };
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      setTimeout(() => {
+        if (els.toast.textContent === msg) els.toast.textContent = "";
+      }, 2600);
+    }
+
+    function getPool() {
+      let pool = [];
+      if (state.mode === "all" || state.mode === "verse") {
+        pool = pool.concat(SCRIPTURE_LIST.map((s) => ({ ...s, type: "verse" })));
+      }
+      if (state.mode === "all" || state.mode === "prayer") {
+        pool = pool.concat(PRAYERS);
+      }
+      if (state.topic !== "all") {
+        pool = pool.filter((item) => item.topic === state.topic);
+      }
+      return pool.length ? pool : SCRIPTURE_LIST.map((s) => ({ ...s, type: "verse" }));
+    }
+
+    async function fetchVerseText(ref, translation) {
+      const cacheKey = `dd_verse_${translation}_${ref}`;
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) return cached;
+
+      const url = `https://bible-api.com/${encodeURIComponent(ref)}?translation=${translation}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Network unavailable");
+      const data = await res.json();
+      const cleaned = (data.text || "").replace(/\s+/g, " ").trim();
+      if (cleaned) localStorage.setItem(cacheKey, cleaned);
+      return cleaned;
+    }
+
+    async function renderEntry(item, isDaily = false) {
+      els.compareList.classList.remove("open");
+      els.compareList.innerHTML = "";
+
+      if (item.type === "prayer") {
+        state.currentEntry = {
+          id: item.id,
+          title: item.title,
+          text: item.text,
+          ref: item.ref,
+          tag: item.tag
+        };
+        els.cardBadge.textContent = isDaily ? `Today's Prayer • ${item.topic}` : `Prayer • ${item.topic}`;
+        els.cardTag.textContent = item.tag;
+        els.cardTitle.textContent = item.title;
+        els.cardBody.textContent = item.text;
+        els.cardRef.textContent = item.ref;
+        els.compareBox.style.display = "none";
+        updateSaveButton();
+        return;
+      }
+
+      els.cardBadge.textContent = isDaily ? `Today's Scripture • ${item.topic}` : `Scripture • ${item.topic}`;
+      els.cardTag.textContent = item.testament;
+      els.cardTitle.textContent = item.title;
+      els.cardBody.textContent = "Loading passage...";
+      els.cardRef.textContent = `${item.ref} — ${TRANSLATION_NAMES[state.translation]}`;
+      els.compareBox.style.display = "block";
+
+      try {
+        const text = await fetchVerseText(item.ref, state.translation);
+        els.cardBody.textContent = text;
+        state.currentEntry = {
+          id: `${item.id}_${state.translation}`,
+          title: item.title,
+          text,
+          ref: `${item.ref} (${TRANSLATION_NAMES[state.translation]})`,
+          rawRef: item.ref,
+          tag: item.testament
+        };
+      } catch (err) {
+        els.cardBody.textContent = "Connect briefly to Wi-Fi or mobile data once to cache this passage for offline reading.";
+        state.currentEntry = {
+          id: item.id,
+          title: item.title,
+          text: "",
+          ref: item.ref,
+          rawRef: item.ref,
+          tag: item.testament
+        };
+      }
+      updateSaveButton();
+    }
+
+    async function loadComparisons() {
+      if (!state.currentEntry || !state.currentEntry.rawRef) return;
+      if (els.compareList.classList.contains("open")) {
+        els.compareList.classList.remove("open");
+        return;
+      }
+      els.compareList.innerHTML = "<div class='compare-item'>Loading side-by-side translations...</div>";
+      els.compareList.classList.add("open");
+
+      const ref = state.currentEntry.rawRef;
+      const versions = ["dra", "kjv", "web"];
+      const blocks = await Promise.all(
+        versions.map(async (ver) => {
+          try {
+            const txt = await fetchVerseText(ref, ver);
+            return `<div class="compare-item"><strong>${TRANSLATION_NAMES[ver]}</strong>${txt}</div>`;
+          } catch {
+            return `<div class="compare-item"><strong>${TRANSLATION_NAMES[ver]}</strong>Unable to load while offline.</div>`;
+          }
+        })
+      );
+      els.compareList.innerHTML = blocks.join("");
+    }
+
+    function loadDaily() {
+      const pool = getPool();
+      const now = new Date();
+      const daySeed = now.getFullYear() * 1000 + Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+      const chosen = pool[daySeed % pool.length];
+      renderEntry(chosen, true);
+    }
+
+    function loadRandom() {
+      const pool = getPool();
+      let chosen = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && state.currentEntry && chosen.title === state.currentEntry.title) {
+        chosen = pool[(pool.indexOf(chosen) + 1) % pool.length];
+      }
+      renderEntry(chosen, false);
+    }
+
+    function updateSaveButton() {
+      els.favToggleBtn.textContent = `Saved (${state.favorites.length})`;
+      if (!state.currentEntry) return;
+      const exists = state.favorites.some((f) => f.id === state.currentEntry.id);
+      els.saveBtn.textContent = exists ? "♥ Saved" : "♡ Save";
+    }
+
+    function renderFavorites() {
+      if (!state.favorites.length) {
+        els.favoritesList.innerHTML = "<p style='color: var(--muted);'>No saved prayers or verses yet. Tap ♡ Save on any card to keep it here offline.</p>";
+        return;
+      }
+      els.favoritesList.innerHTML = state.favorites
+        .map(
+          (fav, idx) => `
+          <div class="fav-item">
+            <div class="fav-header">
+              <span>${fav.ref}</span>
+              <button type="button" onclick="removeFavorite(${idx})" style="padding:4px 9px;font-size:0.78rem;">Remove</button>
+            </div>
+            <div style="font-size:1.02rem;">${fav.text}</div>
+          </div>`
+        )
+        .join("");
+    }
+
+    window.removeFavorite = function (idx) {
+      state.favorites.splice(idx, 1);
+      localStorage.setItem("dd_favorites", JSON.stringify(state.favorites));
+      updateSaveButton();
+      renderFavorites();
+    };
+
+    // Event Listeners
+    els.translationSelect.value = state.translation;
+    els.translationSelect.addEventListener("change", (e) => {
+      state.translation = e.target.value;
+      localStorage.setItem("dd_translation", state.translation);
+      if (state.currentEntry && state.currentEntry.rawRef) {
+        const match = SCRIPTURE_LIST.find((s) => s.ref === state.currentEntry.rawRef);
+        if (match) renderEntry({ ...match, type: "verse" }, false);
+      }
+    });
+
+    document.getElementById("modeFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      document.querySelectorAll("#modeFilters .chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      state.mode = btn.dataset.mode;
+      loadRandom();
+    });
+
+    document.getElementById("topicFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      document.querySelectorAll("#topicFilters .chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      state.topic = btn.dataset.topic;
+      loadRandom();
+    });
+
+    els.compareToggle.addEventListener("click", loadComparisons);
+    els.todayBtn.addEventListener("click", loadDaily);
+    els.nextBtn.addEventListener("click", loadRandom);
+
+    els.saveBtn.addEventListener("click", () => {
+      if (!state.currentEntry || !state.currentEntry.text) return;
+      const idx = state.favorites.findIndex((f) => f.id === state.currentEntry.id);
+      if (idx >= 0) {
+        state.favorites.splice(idx, 1);
+        showToast("Removed from Saved");
+      } else {
+        state.favorites.unshift(state.currentEntry);
+        showToast("Saved offline to Favorites");
+      }
+      localStorage.setItem("dd_favorites", JSON.stringify(state.favorites));
+      updateSaveButton();
+      renderFavorites();
+    });
+
+    els.shareBtn.addEventListener("click", async () => {
+      if (!state.currentEntry) return;
+      const shareText = `${state.currentEntry.title}\n\n"${state.currentEntry.text}"\n— ${state.currentEntry.ref}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Daily Devotional", text: shareText });
+          return;
+        } catch {}
+      }
+      await navigator.clipboard.writeText(shareText);
+      showToast("Copied to clipboard!");
+    });
+
+    els.favToggleBtn.addEventListener("click", () => {
+      els.favoritesPanel.classList.toggle("open");
+      renderFavorites();
+    });
+
+    els.fontBtn.addEventListener("click", () => {
+      state.fontIdx = (state.fontIdx + 1) % state.fontSizes.length;
+      document.documentElement.style.setProperty("--font-scale", state.fontSizes[state.fontIdx]);
+      localStorage.setItem("dd_font_idx", state.fontIdx);
+    });
+
+    els.themeBtn.addEventListener("click", () => {
+      state.dark = !state.dark;
+      document.body.classList.toggle("dark", state.dark);
+      els.themeBtn.textContent = state.dark ? "Day" : "Night";
+      localStorage.setItem("dd_dark", state.dark);
+    });
+
+    // Init
+    document.documentElement.style.setProperty("--font-scale", state.fontSizes[state.fontIdx]);
+    document.body.classList.toggle("dark", state.dark);
+    els.themeBtn.textContent = state.dark ? "Day" : "Night";
+    els.todayDate.textContent = new Date().toLocaleDateString(undefined, {
+      weekday: "long",
+      month: "long",
+      day: "numeric"
+    });
+    updateSaveButton();
+    loadDaily();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
