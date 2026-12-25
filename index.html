@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#3B4D3F" />
-  <meta name="description" content="Ad-free daily prayers and Catholic/classic Scripture comparisons." />
+  <meta name="description" content="Ad-free daily prayers, angel affirmation cards, inspirational reflections, and Scripture comparisons." />
   <title>Daily Devotional</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233B4D3F'/%3E%3Cpath d='M32 12v40M19 25h26' stroke='%23E8DFCA' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
@@ -18,6 +18,8 @@
       --accent-soft: #E9EFEA;
       --border: #E5DEC9;
       --gold: #8C6D3F;
+      --gold-soft: #FBF5E8;
+      --gold-border: #DFC99B;
       --font-scale: 1.18rem;
     }
 
@@ -30,6 +32,8 @@
       --accent-soft: #2D3830;
       --border: #354038;
       --gold: #D4B483;
+      --gold-soft: #2B2820;
+      --gold-border: #615136;
     }
 
     * {
@@ -106,6 +110,12 @@
       color: #161A17;
     }
 
+    .btn-gold {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: var(--gold-border);
+    }
+
     .filter-section {
       margin-bottom: 14px;
     }
@@ -129,7 +139,7 @@
     .chip {
       padding: 7px 12px;
       border-radius: 999px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 500;
     }
 
@@ -166,6 +176,12 @@
       padding: 24px 22px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
       margin-bottom: 16px;
+      transition: border-color 0.25s, background-color 0.25s;
+    }
+
+    .card.angel-style {
+      border: 2px solid var(--gold-border);
+      background: linear-gradient(180deg, var(--gold-soft) 0%, var(--card) 40%);
     }
 
     .card-meta {
@@ -187,6 +203,12 @@
       font-weight: 700;
     }
 
+    .card.angel-style .badge {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid var(--gold-border);
+    }
+
     .testament-tag {
       font-size: 0.82rem;
       color: var(--gold);
@@ -200,9 +222,32 @@
       font-weight: 700;
     }
 
+    .card.angel-style .card-title {
+      color: var(--gold);
+    }
+
+    .affirmation-callout {
+      margin: 0 0 16px 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--gold-soft);
+      border-left: 4px solid var(--gold);
+      font-size: var(--font-scale);
+    }
+
+    .affirmation-callout strong {
+      display: block;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+
     .card-body {
       font-size: var(--font-scale);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       white-space: pre-line;
     }
 
@@ -296,6 +341,7 @@
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 12px;
+      white-space: pre-line;
     }
 
     .fav-header {
@@ -326,9 +372,11 @@
     <div class="filter-section">
       <span class="filter-label">Reading Mode</span>
       <div class="chip-row" id="modeFilters">
-        <button class="chip active" data-mode="all">Prayers &amp; Scripture</button>
-        <button class="chip" data-mode="verse">Scripture Only</button>
-        <button class="chip" data-mode="prayer">Prayers Only</button>
+        <button class="chip active" data-mode="all">All</button>
+        <button class="chip" data-mode="verse">Scripture</button>
+        <button class="chip" data-mode="prayer">Prayers</button>
+        <button class="chip" data-mode="angel">Angel Cards</button>
+        <button class="chip" data-mode="quote">Quotes &amp; Affirmations</button>
       </div>
     </div>
 
@@ -354,12 +402,18 @@
       </select>
     </div>
 
-    <main class="card" aria-live="polite">
+    <main class="card" id="mainCard" aria-live="polite">
       <div class="card-meta">
         <span class="badge" id="cardBadge">Daily Devotional</span>
         <span class="testament-tag" id="cardTag"></span>
       </div>
       <h2 class="card-title" id="cardTitle">Loading today's reading...</h2>
+
+      <div class="affirmation-callout" id="affirmationBox" style="display: none;">
+        <strong id="affirmationLabel">Daily Affirmation</strong>
+        <div id="affirmationText"></div>
+      </div>
+
       <div class="card-body" id="cardBody"></div>
       <div class="card-ref" id="cardRef"></div>
 
@@ -374,6 +428,11 @@
     <div class="actions">
       <button class="btn-primary" id="todayBtn" type="button">Today's Selection</button>
       <button class="btn-primary" id="nextBtn" type="button">New Reading</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn-gold" id="liveRandomBtn" type="button">✨ Live Random Verse</button>
+      <button class="btn-gold" id="angelCardBtn" type="button">🪽 Draw Angel Card</button>
     </div>
 
     <div class="actions-secondary">
@@ -397,35 +456,175 @@
       web: "World English Bible (WEB)"
     };
 
-    // Balanced Old & New Testament references
+    const USFM_BOOK_NAMES = {
+      PRO: "Proverbs",
+      ISA: "Isaiah",
+      JER: "Jeremiah",
+      LAM: "Lamentations",
+      MAT: "Matthew",
+      MRK: "Mark",
+      LUK: "Luke",
+      JHN: "John",
+      ROM: "Romans",
+      "1CO": "1 Corinthians",
+      "2CO": "2 Corinthians",
+      EPH: "Ephesians",
+      PHP: "Philippians",
+      COL: "Colossians",
+      "1TH": "1 Thessalonians",
+      HEB: "Hebrews",
+      JAS: "James",
+      "1PE": "1 Peter",
+      "1JN": "1 John"
+    };
+
+    const OT_BOOKS = new Set(["PRO", "ISA", "JER", "LAM"]);
+    const LIVE_RANDOM_BOOKS = Object.keys(USFM_BOOK_NAMES).join(",");
+
+    // Curated Old & New Testament passages (with Vulgate/DRC Psalm alignment)
     const SCRIPTURE_LIST = [
       { id: "s1", topic: "Morning", testament: "Old Testament", title: "Mercies Renewed Each Dawn", ref: "Lamentations 3:22-24" },
-      { id: "s2", topic: "Morning", testament: "Old Testament", title: "Light and Salvation", ref: "Psalm 27:1" },
+      { id: "s2", topic: "Morning", testament: "Old Testament", title: "Light and Salvation", ref: "Psalm 27:1", draRef: "Psalm 26:1" },
       { id: "s3", topic: "Morning", testament: "New Testament", title: "The True Light", ref: "John 1:4-5" },
       { id: "s4", topic: "Morning", testament: "Old Testament", title: "Trust in the Lord's Path", ref: "Proverbs 3:5-6" },
-      { id: "s5", topic: "Peace", testament: "Old Testament", title: "Beside Quiet Waters", ref: "Psalm 23:1-3" },
+      { id: "s5", topic: "Peace", testament: "Old Testament", title: "The Good Shepherd's Care", ref: "Psalm 23:1-3", draRef: "Psalm 22:1-3" },
       { id: "s6", topic: "Peace", testament: "New Testament", title: "Christ's Gift of Peace", ref: "John 14:27" },
       { id: "s7", topic: "Peace", testament: "New Testament", title: "Peace Beyond Understanding", ref: "Philippians 4:6-7" },
-      { id: "s8", topic: "Peace", testament: "Old Testament", title: "Be Still and Know", ref: "Psalm 46:10" },
+      { id: "s8", topic: "Peace", testament: "Old Testament", title: "Be Still and Know", ref: "Psalm 46:10", draRef: "Psalm 45:11" },
       { id: "s9", topic: "Peace", testament: "Old Testament", title: "A Priestly Blessing of Peace", ref: "Numbers 6:24-26" },
       { id: "s10", topic: "Strength", testament: "Old Testament", title: "Renewed Like the Eagle", ref: "Isaiah 40:29-31" },
       { id: "s11", topic: "Strength", testament: "Old Testament", title: "Courage in Every Step", ref: "Joshua 1:9" },
       { id: "s12", topic: "Strength", testament: "New Testament", title: "Grace Made Perfect", ref: "2 Corinthians 12:9" },
       { id: "s13", topic: "Strength", testament: "New Testament", title: "Nothing Can Separate Us", ref: "Romans 8:38-39" },
-      { id: "s14", topic: "Strength", testament: "Old Testament", title: "Refuge and Help", ref: "Psalm 121:1-2" },
-      { id: "s15", topic: "Wisdom", testament: "Old Testament", title: "A Lamp to My Feet", ref: "Psalm 119:105" },
+      { id: "s14", topic: "Strength", testament: "Old Testament", title: "Refuge and Help", ref: "Psalm 121:1-2", draRef: "Psalm 120:1-2" },
+      { id: "s15", topic: "Wisdom", testament: "Old Testament", title: "A Lamp to My Feet", ref: "Psalm 119:105", draRef: "Psalm 118:105" },
       { id: "s16", topic: "Wisdom", testament: "New Testament", title: "Wisdom From Above", ref: "James 1:5" },
       { id: "s17", topic: "Wisdom", testament: "Old Testament", title: "Walking Humbly With God", ref: "Micah 6:8" },
-      { id: "s18", topic: "Wisdom", testament: "New Testament", title: "The Greatest Virtue", ref: "1 Corinthians 13:4-7" },
+      { id: "s18", topic: "Wisdom", testament: "New Testament", title: "Patient and Enduring Charity", ref: "1 Corinthians 13:4-7" },
       { id: "s19", topic: "Wisdom", testament: "New Testament", title: "The Beatitudes", ref: "Matthew 5:3-9" },
-      { id: "s20", topic: "Gratitude", testament: "Old Testament", title: "Enter His Gates With Praise", ref: "Psalm 100:4-5" },
+      { id: "s20", topic: "Gratitude", testament: "Old Testament", title: "Enter His Gates With Praise", ref: "Psalm 100:4-5", draRef: "Psalm 99:4-5" },
       { id: "s21", topic: "Gratitude", testament: "New Testament", title: "Mary's Canticle of Praise", ref: "Luke 1:46-49" },
       { id: "s22", topic: "Gratitude", testament: "New Testament", title: "Every Good and Perfect Gift", ref: "James 1:17" },
-      { id: "s23", topic: "Gratitude", testament: "Old Testament", title: "Bless the Lord, My Soul", ref: "Psalm 103:1-4" },
-      { id: "s24", topic: "Evening", testament: "Old Testament", title: "Resting in Peace", ref: "Psalm 4:8" },
-      { id: "s25", topic: "Evening", testament: "Old Testament", title: "Under the Shadow of His Wings", ref: "Psalm 91:1-2" },
+      { id: "s23", topic: "Gratitude", testament: "Old Testament", title: "Bless the Lord, My Soul", ref: "Psalm 103:1-4", draRef: "Psalm 102:1-4" },
+      { id: "s24", topic: "Evening", testament: "Old Testament", title: "Resting in Peace", ref: "Psalm 4:8", draRef: "Psalm 4:9" },
+      { id: "s25", topic: "Evening", testament: "Old Testament", title: "Under the Shadow of His Wings", ref: "Psalm 91:1-2", draRef: "Psalm 90:1-2" },
       { id: "s26", topic: "Evening", testament: "New Testament", title: "Rest for the Weary Soul", ref: "Matthew 11:28-30" },
       { id: "s27", topic: "Evening", testament: "New Testament", title: "Casting Every Care Upon Him", ref: "1 Peter 5:7" }
+    ];
+
+    // Catholic & Biblical Angel Affirmation Cards (paired with live companion verses)
+    const ANGEL_CARDS = [
+      {
+        id: "a1",
+        type: "angel",
+        topic: "Morning",
+        tag: "Guardian Angel • Old Testament",
+        title: "Guardian Angel — Unseen Companionship",
+        affirmation: "I step into this day knowing I do not walk alone; God has given His angels charge over me to guard my steps in every place.",
+        ref: "Psalm 91:11-12",
+        draRef: "Psalm 90:11-12"
+      },
+      {
+        id: "a2",
+        type: "angel",
+        topic: "Strength",
+        tag: "St. Michael • Old Testament",
+        title: "St. Michael the Archangel — Shield of Courage",
+        affirmation: "With heaven's defense beside me, I let go of fear and stand peacefully in truth, courage, and faithfulness.",
+        ref: "Daniel 10:12"
+      },
+      {
+        id: "a3",
+        type: "angel",
+        topic: "Wisdom",
+        tag: "St. Gabriel • New Testament",
+        title: "St. Gabriel the Archangel — Peaceful Clarity",
+        affirmation: "I welcome God's guidance with an open and trusting heart, remembering that no good promise is impossible with God.",
+        ref: "Luke 1:37"
+      },
+      {
+        id: "a4",
+        type: "angel",
+        topic: "Morning",
+        tag: "St. Raphael & Safe Passage • Old Testament",
+        title: "St. Raphael — Healing & Guided Journeys",
+        affirmation: "God sends His healing grace and angelic guidance ahead of me today to prepare the road and keep my path safe.",
+        ref: "Exodus 23:20"
+      },
+      {
+        id: "a5",
+        type: "angel",
+        topic: "Strength",
+        tag: "Elijah's Angel • Old Testament",
+        title: "Angel in the Wilderness — Gentle Renewal",
+        affirmation: "When my energy feels low, I give myself permission to rest and receive the quiet daily nourishment God provides.",
+        ref: "1 Kings 19:5-7"
+      },
+      {
+        id: "a6",
+        type: "angel",
+        topic: "Evening",
+        tag: "Gethsemane Angel • New Testament",
+        title: "The Strengthening Angel — Comfort in Heavy Hours",
+        affirmation: "Even in tender or difficult hours, heaven draws close to steady my breathing and strengthen my heart.",
+        ref: "Luke 22:43"
+      },
+      {
+        id: "a7",
+        type: "angel",
+        topic: "Peace",
+        tag: "Angels of Nativity • New Testament",
+        title: "Angels of Bethlehem — Peace Within Our Home",
+        affirmation: "Heaven's peace rests over our household today; I choose gentleness toward myself and goodwill toward all I meet.",
+        ref: "Luke 2:13-14"
+      },
+      {
+        id: "a8",
+        type: "angel",
+        topic: "Wisdom",
+        tag: "Sacred Hospitality • New Testament",
+        title: "Angels Unawares — Everyday Grace",
+        affirmation: "I greet small, ordinary encounters with warmth today, trusting that God weaves quiet heavenly blessings into daily life.",
+        ref: "Hebrews 13:2"
+      },
+      {
+        id: "a9",
+        type: "angel",
+        topic: "Peace",
+        tag: "Encamping Angel • Old Testament",
+        title: "The Encamping Angel — Calm Deliverance",
+        affirmation: "The angel of the Lord encamps around our home and lifts anxious thoughts off my shoulders.",
+                ref: "Psalm 34:7",
+        draRef: "Psalm 33:8"
+      },
+      {
+        id: "a10",
+        type: "angel",
+        topic: "Evening",
+        tag: "Beholding the Father • New Testament",
+        title: "Watchful Guardians — Held in Heaven's Sight",
+        affirmation: "Every person I love is seen and cherished by the Father, watched over by angels who stand in God's light.",
+        ref: "Matthew 18:10"
+      },
+      {
+        id: "a11",
+        type: "angel",
+        topic: "Gratitude",
+        tag: "Jacob's Ladder • Old Testament",
+        title: "Angels Ascending & Descending — Heaven Near",
+        affirmation: "Heaven is never distant; right where I stand today, God's presence and His messengers surround me with grace.",
+        ref: "Genesis 28:12"
+      },
+      {
+        id: "a12",
+        type: "angel",
+        topic: "Gratitude",
+        tag: "Choirs of Praise • Old Testament",
+        title: "Angels of Praise — A Lifted Heart",
+        affirmation: "I join the angels in quiet gratitude today, letting thankfulness lift my spirit above hurry and noise.",
+        ref: "Psalm 103:20-21",
+        draRef: "Psalm 102:20-21"
+      }
     ];
 
     const PRAYERS = [
@@ -478,10 +677,74 @@
         id: "p6",
         type: "prayer",
         topic: "Evening",
-        tag: "Night Prayer",
-        title: "Compline Rest & Protection",
-        ref: "Evening Examen Prayer",
-        text: "Watch over us this night, O Lord, as daylight fades. Forgive whatever fell short in my words or deeds today, bless those who are sick or lonely tonight, and grant peaceful sleep under the shelter of Your wings until morning light. Amen."
+        tag: "Night & Angelic Watch",
+        title: "Evening Shelter & Peaceful Sleep",
+        ref: "Night Prayer",
+        text: "Watch over our household tonight, O Lord, and send Your holy angels to guard our rest. Forgive whatever fell short today, comfort all who feel weary or alone tonight, and bring us safely into tomorrow's morning light. Amen."
+      }
+    ];
+
+    // Offline-ready Inspirational Reflections & Affirmations inspired by classic Catholic spirituality
+    const QUOTES_LIST = [
+      {
+        id: "q1",
+        type: "quote",
+        topic: "Peace",
+        tag: "Carmelite Wisdom",
+        title: "Unshaken Inner Peace",
+        affirmation: "I let nothing disturb my peace today; fleeting worries pass away, while God remains steady and faithful.",
+        text: "Inspired by the Carmelite tradition of St. Teresa of Ávila: patience and quiet trust allow the soul to rest calmly even when outer circumstances are busy or uncertain.",
+        ref: "Reflection on Interior Peace"
+      },
+      {
+        id: "q2",
+        type: "quote",
+        topic: "Morning",
+        tag: "Gentle Patience",
+        title: "Gentleness With Yourself",
+        affirmation: "I walk through today one peaceful step at a time, treating myself and others with patient grace.",
+        text: "Inspired by St. Francis de Sales: anxious rushing rarely helps the soul grow; gentle perseverance and calm trust accomplish far more than harsh self-criticism.",
+        ref: "Reflection on Gentle Perseverance"
+      },
+      {
+        id: "q3",
+        type: "quote",
+        topic: "Gratitude",
+        tag: "The Little Way",
+        title: "Small Acts With Great Love",
+        affirmation: "Even my smallest acts of kindness and prayer today carry eternal value when offered with love.",
+        text: "Inspired by St. Thérèse of Lisieux: God does not ask for grand displays, only simple everyday faithfulness offered from a sincere and loving heart.",
+        ref: "Reflection on Everyday Grace"
+      },
+      {
+        id: "q4",
+        type: "quote",
+        topic: "Strength",
+        tag: "Franciscan Hope",
+        title: "Sowing Light & Peace",
+        affirmation: "Today I bring calm where there is tension, hope where there is doubt, and light where shadows linger.",
+        text: "Inspired by the Franciscan spirit: doing first what is necessary right in front of us opens the door to quiet strength we did not realize we had.",
+        ref: "Reflection on Peaceful Action"
+      },
+      {
+        id: "q5",
+        type: "quote",
+        topic: "Wisdom",
+        tag: "Practice of God's Presence",
+        title: "Sanctuary in Ordinary Hours",
+        affirmation: "Whether working, resting, or tending to daily chores, God's loving presence is right beside me.",
+        text: "Inspired by Brother Lawrence: we do not need to wait for a quiet chapel to speak with God—even ordinary kitchen and household moments can be peaceful conversations with Him.",
+        ref: "Reflection on Daily Presence"
+      },
+      {
+        id: "q6",
+        type: "quote",
+        topic: "Evening",
+        tag: "Rest in God",
+        title: "The Heart's True Home",
+        affirmation: "As this day closes, I lay every unfinished task in God's hands and allow my heart to rest in Him.",
+        text: "Inspired by St. Augustine: our hearts find their deepest quiet not by solving every tomorrow tonight, but by resting in the One who holds tomorrow.",
+        ref: "Reflection on Evening Rest"
       }
     ];
 
@@ -493,6 +756,7 @@
       fontIdx: Number(localStorage.getItem("dd_font_idx") || 1),
       dark: localStorage.getItem("dd_dark") === "true",
       favorites: JSON.parse(localStorage.getItem("dd_favorites") || "[]"),
+      currentItem: null,
       currentEntry: null
     };
 
@@ -501,9 +765,13 @@
       fontBtn: document.getElementById("fontBtn"),
       themeBtn: document.getElementById("themeBtn"),
       translationSelect: document.getElementById("translationSelect"),
+      mainCard: document.getElementById("mainCard"),
       cardBadge: document.getElementById("cardBadge"),
       cardTag: document.getElementById("cardTag"),
       cardTitle: document.getElementById("cardTitle"),
+      affirmationBox: document.getElementById("affirmationBox"),
+      affirmationLabel: document.getElementById("affirmationLabel"),
+      affirmationText: document.getElementById("affirmationText"),
       cardBody: document.getElementById("cardBody"),
       cardRef: document.getElementById("cardRef"),
       compareBox: document.getElementById("compareBox"),
@@ -511,6 +779,8 @@
       compareList: document.getElementById("compareList"),
       todayBtn: document.getElementById("todayBtn"),
       nextBtn: document.getElementById("nextBtn"),
+      liveRandomBtn: document.getElementById("liveRandomBtn"),
+      angelCardBtn: document.getElementById("angelCardBtn"),
       saveBtn: document.getElementById("saveBtn"),
       shareBtn: document.getElementById("shareBtn"),
       favToggleBtn: document.getElementById("favToggleBtn"),
@@ -534,10 +804,20 @@
       if (state.mode === "all" || state.mode === "prayer") {
         pool = pool.concat(PRAYERS);
       }
+      if (state.mode === "all" || state.mode === "angel") {
+        pool = pool.concat(ANGEL_CARDS);
+      }
+      if (state.mode === "all" || state.mode === "quote") {
+        pool = pool.concat(QUOTES_LIST);
+      }
       if (state.topic !== "all") {
         pool = pool.filter((item) => item.topic === state.topic);
       }
       return pool.length ? pool : SCRIPTURE_LIST.map((s) => ({ ...s, type: "verse" }));
+    }
+
+    function getRefForTranslation(ref, draRef, translation) {
+      return translation === "dra" && draRef ? draRef : ref;
     }
 
     async function fetchVerseText(ref, translation) {
@@ -554,58 +834,220 @@
       return cleaned;
     }
 
+    function buildAffirmationFromVerse(verseText) {
+      const lower = verseText.toLowerCase();
+      if (/angel|wings|charge|guard|keep thee|protect/.test(lower)) {
+        return "God surrounds my path today with unseen protection, gentle guidance, and heavenly care.";
+      }
+      if (/peace|quiet|still|rest|sleep|comfort/.test(lower)) {
+        return "I release today's rush and allow God's quiet peace to steady my thoughts and home.";
+      }
+      if (/fear|afraid|courage|strong|strength|refuge|shield/.test(lower)) {
+        return "I do not carry today's burdens alone; God's strength upholds me through every step.";
+      }
+      if (/light|lamp|shine|morning|dawn/.test(lower)) {
+        return "Even one step at a time, God's light guides my path clearly and faithfully.";
+      }
+      if (/love|charity|mercy|compassion|forgive|kind/.test(lower)) {
+        return "I am held in God's unfailing mercy today, and I share that gentle grace with others.";
+      }
+      if (/wisdom|understand|counsel|truth|teach/.test(lower)) {
+        return "Calm wisdom and clear discernment meet me in every choice before me today.";
+      }
+      if (/joy|rejoice|praise|glad|thanks|bless/.test(lower)) {
+        return "My heart stays open to gratitude and the small blessings woven through this day.";
+      }
+      if (/hope|trust|wait|patient|faith/.test(lower)) {
+        return "I trust the timing of God's providence and walk forward in peaceful hope.";
+      }
+      return "God's living word meets me right here today with grace, purpose, and quiet strength.";
+    }
+
     async function renderEntry(item, isDaily = false) {
+      state.currentItem = item;
       els.compareList.classList.remove("open");
       els.compareList.innerHTML = "";
+      els.mainCard.classList.toggle("angel-style", item.type === "angel");
 
       if (item.type === "prayer") {
-        state.currentEntry = {
-          id: item.id,
-          title: item.title,
-          text: item.text,
-          ref: item.ref,
-          tag: item.tag
-        };
+        els.affirmationBox.style.display = "none";
+        els.compareBox.style.display = "none";
         els.cardBadge.textContent = isDaily ? `Today's Prayer • ${item.topic}` : `Prayer • ${item.topic}`;
         els.cardTag.textContent = item.tag;
         els.cardTitle.textContent = item.title;
         els.cardBody.textContent = item.text;
         els.cardRef.textContent = item.ref;
-        els.compareBox.style.display = "none";
+        state.currentEntry = {
+          id: item.id,
+          title: item.title,
+          text: item.text,
+          ref: item.ref
+        };
         updateSaveButton();
         return;
       }
 
-      els.cardBadge.textContent = isDaily ? `Today's Scripture • ${item.topic}` : `Scripture • ${item.topic}`;
-      els.cardTag.textContent = item.testament;
+      if (item.type === "quote") {
+        els.compareBox.style.display = "none";
+        els.affirmationBox.style.display = "block";
+        els.affirmationLabel.textContent = "Daily Affirmation";
+        els.affirmationText.textContent = `"${item.affirmation}"`;
+        els.cardBadge.textContent = isDaily ? `Today's Reflection • ${item.topic}` : `Quote & Affirmation • ${item.topic}`;
+        els.cardTag.textContent = item.tag;
+        els.cardTitle.textContent = item.title;
+        els.cardBody.textContent = item.text;
+        els.cardRef.textContent = item.ref;
+        state.currentEntry = {
+          id: item.id,
+          title: item.title,
+          text: `Affirmation: "${item.affirmation}"\n\n${item.text}`,
+          ref: item.ref
+        };
+        updateSaveButton();
+        return;
+      }
+
+      if (item.type === "angel") {
+        const activeRef = getRefForTranslation(item.ref, item.draRef, state.translation);
+        els.affirmationBox.style.display = "block";
+        els.affirmationLabel.textContent = "🪽 Angel Affirmation";
+        els.affirmationText.textContent = `"${item.affirmation}"`;
+        els.cardBadge.textContent = isDaily ? "Today's Angel Card" : "🪽 Angel Affirmation Card";
+        els.cardTag.textContent = item.tag;
+        els.cardTitle.textContent = item.title;
+        els.cardBody.textContent = "Loading companion Scripture...";
+        els.cardRef.textContent = `${activeRef} — ${TRANSLATION_NAMES[state.translation]}`;
+        els.compareBox.style.display = "block";
+
+        try {
+          const verseText = await fetchVerseText(activeRef, state.translation);
+          els.cardBody.textContent = verseText;
+          state.currentEntry = {
+            id: `${item.id}_${state.translation}`,
+            title: item.title,
+            text: `Angel Affirmation: "${item.affirmation}"\n\nScripture: "${verseText}"`,
+            ref: `${activeRef} (${TRANSLATION_NAMES[state.translation]})`,
+            rawRef: item.ref,
+            draRef: item.draRef || null
+          };
+        } catch {
+          els.cardBody.textContent = "(Connect briefly to Wi-Fi or mobile data once to load and cache the companion Bible verse.)";
+          state.currentEntry = {
+            id: item.id,
+            title: item.title,
+            text: `Angel Affirmation: "${item.affirmation}"`,
+            ref: `${item.title} (${activeRef})`,
+            rawRef: item.ref,
+            draRef: item.draRef || null
+          };
+        }
+        updateSaveButton();
+        return;
+      }
+
+      // Standard or Live Random Verse
+      const activeRef = getRefForTranslation(item.ref, item.draRef, state.translation);
+      if (item.affirmation) {
+        els.affirmationBox.style.display = "block";
+        els.affirmationLabel.textContent = "✨ Scriptural Affirmation";
+        els.affirmationText.textContent = `"${item.affirmation}"`;
+      } else {
+        els.affirmationBox.style.display = "none";
+      }
+
+      els.cardBadge.textContent = item.isLiveRandom
+        ? "✨ Live Random Scripture"
+        : (isDaily ? `Today's Scripture • ${item.topic}` : `Scripture • ${item.topic}`);
+      els.cardTag.textContent = item.testament || "";
       els.cardTitle.textContent = item.title;
-      els.cardBody.textContent = "Loading passage...";
-      els.cardRef.textContent = `${item.ref} — ${TRANSLATION_NAMES[state.translation]}`;
+      els.cardBody.textContent = item.prefetchedText || "Loading passage...";
+      els.cardRef.textContent = `${activeRef} — ${TRANSLATION_NAMES[state.translation]}`;
       els.compareBox.style.display = "block";
 
       try {
-        const text = await fetchVerseText(item.ref, state.translation);
+        const text = item.prefetchedText || await fetchVerseText(activeRef, state.translation);
         els.cardBody.textContent = text;
+        const combinedText = item.affirmation
+          ? `${text}\n\nAffirmation: "${item.affirmation}"`
+          : text;
         state.currentEntry = {
           id: `${item.id}_${state.translation}`,
           title: item.title,
-          text,
-          ref: `${item.ref} (${TRANSLATION_NAMES[state.translation]})`,
+          text: combinedText,
+          ref: `${activeRef} (${TRANSLATION_NAMES[state.translation]})`,
           rawRef: item.ref,
-          tag: item.testament
+          draRef: item.draRef || null
         };
-      } catch (err) {
+      } catch {
         els.cardBody.textContent = "Connect briefly to Wi-Fi or mobile data once to cache this passage for offline reading.";
         state.currentEntry = {
           id: item.id,
           title: item.title,
           text: "",
-          ref: item.ref,
+          ref: activeRef,
           rawRef: item.ref,
-          tag: item.testament
+          draRef: item.draRef || null
         };
       }
       updateSaveButton();
+    }
+
+    async function loadLiveRandomVerse() {
+      els.mainCard.classList.remove("angel-style");
+      els.compareList.classList.remove("open");
+      els.compareList.innerHTML = "";
+      els.cardBadge.textContent = "✨ Live Random Scripture";
+      els.cardTag.textContent = "Fetching Online...";
+      els.cardTitle.textContent = "Drawing a Random Verse & Affirmation...";
+      els.affirmationBox.style.display = "none";
+      els.cardBody.textContent = "Reaching out for a fresh passage...";
+      els.cardRef.textContent = "";
+
+      try {
+        let res = await fetch(`https://bible-api.com/data/${state.translation}/random/${LIVE_RANDOM_BOOKS}`);
+        if (!res.ok) {
+          res = await fetch(`https://bible-api.com/data/${state.translation}/random`);
+        }
+        if (!res.ok) throw new Error("Offline");
+
+        const data = await res.json();
+        const rv = data.random_verse;
+        const cleanBook = USFM_BOOK_NAMES[rv.book_id] || rv.book;
+        const universalRef = `${cleanBook} ${rv.chapter}:${rv.verse}`;
+        const verseText = (rv.text || "").replace(/\s+/g, " ").trim();
+        localStorage.setItem(`dd_verse_${state.translation}_${universalRef}`, verseText);
+
+        const testament = OT_BOOKS.has(rv.book_id) ? "Old Testament" : "New Testament";
+        const affirmation = buildAffirmationFromVerse(verseText);
+
+        const liveItem = {
+          id: `live_${rv.book_id}_${rv.chapter}_${rv.verse}`,
+          type: "verse",
+          isLiveRandom: true,
+          testament,
+          title: `${cleanBook} ${rv.chapter}:${rv.verse}`,
+          ref: universalRef,
+          affirmation,
+          prefetchedText: verseText
+        };
+        await renderEntry(liveItem, false);
+      } catch {
+        showToast("Offline right now — showing a random saved topic card instead");
+        loadRandom();
+      }
+    }
+
+    function drawAngelCard() {
+      let pool = ANGEL_CARDS;
+      if (state.topic !== "all") {
+        const filtered = ANGEL_CARDS.filter((a) => a.topic === state.topic);
+        if (filtered.length) pool = filtered;
+      }
+      let chosen = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && state.currentItem && chosen.id === state.currentItem.id) {
+        chosen = pool[(pool.indexOf(chosen) + 1) % pool.length];
+      }
+      renderEntry(chosen, false);
     }
 
     async function loadComparisons() {
@@ -617,15 +1059,18 @@
       els.compareList.innerHTML = "<div class='compare-item'>Loading side-by-side translations...</div>";
       els.compareList.classList.add("open");
 
-      const ref = state.currentEntry.rawRef;
       const versions = ["dra", "kjv", "web"];
       const blocks = await Promise.all(
         versions.map(async (ver) => {
+          const targetRef = getRefForTranslation(state.currentEntry.rawRef, state.currentEntry.draRef, ver);
+          const label = ver === "dra" && state.currentEntry.draRef
+            ? `${TRANSLATION_NAMES[ver]} (${targetRef})`
+            : TRANSLATION_NAMES[ver];
           try {
-            const txt = await fetchVerseText(ref, ver);
-            return `<div class="compare-item"><strong>${TRANSLATION_NAMES[ver]}</strong>${txt}</div>`;
+            const txt = await fetchVerseText(targetRef, ver);
+            return `<div class="compare-item"><strong>${label}</strong>${txt}</div>`;
           } catch {
-            return `<div class="compare-item"><strong>${TRANSLATION_NAMES[ver]}</strong>Unable to load while offline.</div>`;
+            return `<div class="compare-item"><strong>${label}</strong>Unable to load while offline.</div>`;
           }
         })
       );
@@ -643,7 +1088,7 @@
     function loadRandom() {
       const pool = getPool();
       let chosen = pool[Math.floor(Math.random() * pool.length)];
-      if (pool.length > 1 && state.currentEntry && chosen.title === state.currentEntry.title) {
+      if (pool.length > 1 && state.currentItem && chosen.id === state.currentItem.id) {
         chosen = pool[(pool.indexOf(chosen) + 1) % pool.length];
       }
       renderEntry(chosen, false);
@@ -658,7 +1103,7 @@
 
     function renderFavorites() {
       if (!state.favorites.length) {
-        els.favoritesList.innerHTML = "<p style='color: var(--muted);'>No saved prayers or verses yet. Tap ♡ Save on any card to keep it here offline.</p>";
+        els.favoritesList.innerHTML = "<p style='color: var(--muted);'>No saved cards yet. Tap ♡ Save on any prayer, verse, or angel card to keep it here offline.</p>";
         return;
       }
       els.favoritesList.innerHTML = state.favorites
@@ -687,9 +1132,10 @@
     els.translationSelect.addEventListener("change", (e) => {
       state.translation = e.target.value;
       localStorage.setItem("dd_translation", state.translation);
-      if (state.currentEntry && state.currentEntry.rawRef) {
-        const match = SCRIPTURE_LIST.find((s) => s.ref === state.currentEntry.rawRef);
-        if (match) renderEntry({ ...match, type: "verse" }, false);
+      if (state.currentItem && (state.currentItem.type === "verse" || state.currentItem.type === "angel")) {
+        const refreshed = { ...state.currentItem };
+        delete refreshed.prefetchedText;
+        renderEntry(refreshed, false);
       }
     });
 
@@ -714,6 +1160,8 @@
     els.compareToggle.addEventListener("click", loadComparisons);
     els.todayBtn.addEventListener("click", loadDaily);
     els.nextBtn.addEventListener("click", loadRandom);
+    els.liveRandomBtn.addEventListener("click", loadLiveRandomVerse);
+    els.angelCardBtn.addEventListener("click", drawAngelCard);
 
     els.saveBtn.addEventListener("click", () => {
       if (!state.currentEntry || !state.currentEntry.text) return;
@@ -732,7 +1180,7 @@
 
     els.shareBtn.addEventListener("click", async () => {
       if (!state.currentEntry) return;
-      const shareText = `${state.currentEntry.title}\n\n"${state.currentEntry.text}"\n— ${state.currentEntry.ref}`;
+      const shareText = `${state.currentEntry.title}\n\n${state.currentEntry.text}\n— ${state.currentEntry.ref}`;
       if (navigator.share) {
         try {
           await navigator.share({ title: "Daily Devotional", text: shareText });
